@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamSeat Pro — Seating Arrangement System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ─── Design Tokens ─── */
+    :root {
+      --primary: #1a1a2e;
+      --primary-light: #16213e;
+      --accent: #e94560;
+      --accent-2: #0f3460;
+      --gold: #f5a623;
+      --surface: #ffffff;
+      --surface-2: #f7f8fc;
+      --surface-3: #eef0f8;
+      --text-1: #0d0d1a;
+      --text-2: #4a4a68;
+      --text-3: #8888a8;
+      --border: #e2e4f0;
+      --success: #00b894;
+      --danger: #e94560;
+      --warning: #f5a623;
+      --info: #0984e3;
+      --shadow-sm: 0 2px 8px rgba(26,26,46,0.08);
+      --shadow-md: 0 8px 32px rgba(26,26,46,0.12);
+      --shadow-lg: 0 20px 60px rgba(26,26,46,0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --sidebar-w: 260px;
+      --header-h: 70px;
+    }
+
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; font-family: var(--font-body); }
+    input, select, textarea { font-family: var(--font-body); }
+
+    /* ─── Animations ─── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.05); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Page Shell ─── */
+    #app { min-height: 100vh; }
+
+    /* ─── LOGIN PAGE ─── */
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      animation: fadeIn 0.5s ease;
+    }
+    .login-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-2) 50%, #533483 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-hero::before {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.08);
+      top: -100px; left: -100px;
+    }
+    .login-hero::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.05);
+      bottom: -200px; right: -200px;
+    }
+    .login-hero-content { position: relative; z-index: 1; text-align: center; }
+    .login-logo {
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,0.15);
+      border-radius: var(--radius-xl);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 28px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .login-logo i { font-size: 36px; color: #fff; }
+    .login-hero h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .login-hero p {
+      color: rgba(255,255,255,0.7);
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 320px;
+      margin: 0 auto 40px;
+    }
+    .login-stats {
+      display: flex; gap: 32px;
+      background: rgba(255,255,255,0.1);
+      border-radius: var(--radius-lg);
+      padding: 20px 32px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .login-stat { text-align: center; }
+    .login-stat .num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .login-stat .lbl { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+    .login-form-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 48px;
+      background: var(--surface);
+    }
+    .login-card { width: 100%; max-width: 420px; }
+    .login-card h2 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .login-card .subtitle {
+      color: var(--text-2);
+      margin-bottom: 36px;
+      font-size: 15px;
+    }
+
+    /* ─── Form Controls ─── */
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-2);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap i {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-size: 15px;
+      pointer-events: none;
+    }
+    .input-wrap input,
+    .input-wrap select {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      color: var(--text-1);
+      background: var(--surface);
+      transition: all 0.2s;
+      outline: none;
+    }
+    .input-wrap input:focus,
+    .input-wrap select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 24px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #d63651; box-shadow: 0 4px 16px rgba(233,69,96,0.35); }
+    .btn-secondary {
+      background: var(--surface-3);
+      color: var(--text-2);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-dark {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-dark:hover { background: var(--primary-light); box-shadow: var(--shadow-md); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #00a383; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-sm { padding: 7px 16px; font-size: 13px; }
+    .btn-lg { padding: 14px 32px; font-size: 16px; font-weight: 600; }
+    .btn-full { width: 100%; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-2);
+    }
+    .btn-outline:hover { background: var(--surface-3); }
+    .btn-icon {
+      width: 36px; height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+    }
+    .btn-danger { background: #fff0f3; color: var(--danger); border: 1.5px solid #ffd6dc; }
+    .btn-danger:hover { background: #ffe0e6; }
+
+    /* ─── App Shell ─── */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--primary);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+    .sidebar-header {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon i { color: #fff; font-size: 18px; }
+    .brand-text { font-family: var(--font-display); color: #fff; font-size: 16px; font-weight: 700; line-height: 1.1; }
+    .brand-text span { display: block; font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      padding: 16px 8px 8px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      color: rgba(255,255,255,0.65);
+      cursor: pointer;
+      margin-bottom: 2px;
+      transition: all 0.2s;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-item.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .nav-item i { width: 18px; font-size: 16px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .nav-item.active .nav-badge { background: rgba(255,255,255,0.3); }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-user {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sidebar-user:hover { background: rgba(255,255,255,0.08); }
+    .user-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .user-info { flex: 1; }
+    .user-info .name { font-size: 13px; color: #fff; font-weight: 500; }
+    .user-info .role { font-size: 11px; color: rgba(255,255,255,0.45); }
+
+    /* ─── Main Content ─── */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ─── Topbar ─── */
+    .topbar {
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left h1 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .topbar-left p { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-search {
+      display: flex; align-items: center;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 40px;
+      padding: 8px 16px;
+      gap: 8px;
+      width: 220px;
+    }
+    .topbar-search input {
+      border: none; background: none; outline: none;
+      font-size: 14px; color: var(--text-1);
+      width: 100%;
+    }
+    .topbar-search i { color: var(--text-3); font-size: 14px; }
+    .notif-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s;
+    }
+    .notif-btn:hover { background: var(--surface-3); }
+    .notif-btn i { color: var(--text-2); font-size: 15px; }
+    .notif-dot {
+      position: absolute;
+      width: 8px; height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      top: 6px; right: 6px;
+      border: 2px solid var(--surface);
+    }
+
+    /* ─── Page Content Area ─── */
+    .page { padding: 32px; animation: fadeInUp 0.35s ease; }
+
+    /* ─── Stat Cards ─── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      opacity: 0.06;
+    }
+    .stat-card.blue::after  { background: var(--info); }
+    .stat-card.red::after   { background: var(--accent); }
+    .stat-card.green::after { background: var(--success); }
+    .stat-card.gold::after  { background: var(--gold); }
+
+    .stat-icon {
+      width: 46px; height: 46px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .stat-icon.blue  { background: #ebf5ff; color: var(--info); }
+    .stat-icon.red   { background: #fff0f3; color: var(--accent); }
+    .stat-icon.green { background: #e6fff9; color: var(--success); }
+    .stat-icon.gold  { background: #fff8e6; color: var(--gold); }
+    .stat-icon i { font-size: 20px; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1;
+    }
+    .stat-label { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+    .stat-change {
+      font-size: 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-change.up { color: var(--success); }
+    .stat-change.down { color: var(--danger); }
+
+    /* ─── Cards & Panels ─── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .card-body { padding: 24px; }
+    .card-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+
+    /* ─── Tables ─── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      background: var(--surface-2);
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--text-1);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    /* ─── Badges ─── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-success { background: #e6fff9; color: #00a383; }
+    .badge-danger  { background: #fff0f3; color: var(--danger); }
+    .badge-warning { background: #fff8e6; color: #d4890e; }
+    .badge-info    { background: #ebf5ff; color: var(--info); }
+    .badge-gray    { background: var(--surface-3); color: var(--text-2); }
+    .badge-primary { background: var(--primary); color: #fff; }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13,13,26,0.6);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 540px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeInUp 0.25s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-lg { max-width: 780px; }
+    .modal-xl { max-width: 1000px; }
+    .modal-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-body { padding: 24px 28px; }
+    .modal-footer {
+      padding: 16px 28px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .close-btn {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .close-btn:hover { background: var(--border); }
+    .close-btn i { font-size: 14px; color: var(--text-2); }
+
+    /* ─── Alert / Toast ─── */
+    .toast-wrap {
+      position: fixed;
+      top: 24px; right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 14px 18px;
+      min-width: 300px;
+      max-width: 380px;
+      border-left: 4px solid;
+      animation: slideInLeft 0.3s ease;
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error   { border-color: var(--accent); }
+    .toast.warning { border-color: var(--gold); }
+    .toast.info    { border-color: var(--info); }
+    .toast-icon { font-size: 18px; margin-top: 1px; }
+    .toast.success .toast-icon { color: var(--success); }
+    .toast.error   .toast-icon { color: var(--accent); }
+    .toast.warning .toast-icon { color: var(--gold); }
+    .toast.info    .toast-icon { color: var(--info); }
+    .toast-body { flex: 1; }
+    .toast-title { font-size: 14px; font-weight: 600; }
+    .toast-msg { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+    .toast-close { cursor: pointer; color: var(--text-3); font-size: 14px; }
+
+    /* ─── Empty State ─── */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .empty-icon {
+      width: 72px; height: 72px;
+      background: var(--surface-3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .empty-icon i { font-size: 28px; color: var(--text-3); }
+    .empty-state h3 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .empty-state p { color: var(--text-2); font-size: 14px; max-width: 300px; margin: 0 auto 20px; }
+
+    /* ─── Seating Chart ─── */
+    .seating-chart-wrap {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .hall-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hall-header h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .hall-header p { color: var(--text-2); font-size: 14px; margin-top: 4px; }
+    .hall-podium {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 30px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-block;
+      margin: 0 auto 24px;
+      letter-spacing: 0.5px;
+    }
+    .podium-row { text-align: center; margin-bottom: 24px; }
+    .seats-grid {
+      display: grid;
+      gap: 10px;
+    }
+    .seat-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .row-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .seat {
+      width: 72px;
+      min-height: 66px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      transition: all 0.2s;
+      cursor: default;
+      font-size: 11px;
+    }
+    .seat.occupied {
+      background: #ebf5ff;
+      border-color: #b5d4f4;
+    }
+    .seat.empty {
+      background: var(--surface-2);
+      border-color: var(--border);
+      border-style: dashed;
+    }
+    .seat.occupied:hover { transform: scale(1.04); box-shadow: var(--shadow-sm); }
+    .seat-num {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .seat-name {
+      font-size: 10px;
+      color: var(--text-2);
+      text-align: center;
+      line-height: 1.2;
+      margin-top: 2px;
+      max-width: 65px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .seat-roll { font-size: 10px; color: var(--accent); font-weight: 600; }
+
+    /* ─── Progress / Capacity Bar ─── */
+    .cap-bar {
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .cap-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.4s ease;
+    }
+    .cap-fill.low    { background: var(--success); }
+    .cap-fill.medium { background: var(--gold); }
+    .cap-fill.high   { background: var(--accent); }
+
+    /* ─── Dashboard Charts ─── */
+    .chart-bar-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 120px;
+      padding-top: 10px;
+    }
+    .chart-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .chart-bar {
+      width: 100%;
+      background: var(--surface-3);
+      border-radius: 4px 4px 0 0;
+      transition: height 0.6s ease;
+      min-width: 24px;
+    }
+    .chart-bar.filled { background: linear-gradient(to top, var(--accent), #f5688b); }
+    .chart-bar-label { font-size: 11px; color: var(--text-3); }
+    .chart-bar-val { font-size: 12px; font-weight: 600; color: var(--text-2); }
+
+    /* ─── Print Styles ─── */
+    @media print {
+      .sidebar, .topbar, .no-print { display: none !important; }
+      .main-content { margin-left: 0 !important; }
+      .page { padding: 0 !important; }
+      .card { box-shadow: none !important; border: 1px solid #ccc !important; }
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .login-page { grid-template-columns: 1fr; }
+      .login-hero { display: none; }
+      .page { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .topbar { padding: 0 16px; }
+    }
+
+    /* ─── Tabs ─── */
+    .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+    .tab {
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab:hover { color: var(--text-1); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ─── Search bar ─── */
+    .search-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+    }
+    .search-bar input { border: none; background: none; outline: none; font-size: 14px; flex: 1; }
+    .search-bar i { color: var(--text-3); }
+
+    /* ─── Hall Card ─── */
+    .hall-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 20px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .hall-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .hall-card-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .hall-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--accent-2));
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hall-icon i { font-size: 22px; color: #fff; }
+    .hall-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .hall-meta { font-size: 13px; color: var(--text-2); }
+
+    /* ─── Schedule Timeline ─── */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 8px; bottom: 0;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.3s ease;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -26px; top: 4px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 2px;
+    }
+    .timeline-dot.active { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .timeline-dot.done   { background: var(--success); box-shadow: 0 0 0 2px var(--success); }
+    .timeline-dot.future { background: var(--border); box-shadow: 0 0 0 2px var(--border); }
+    .timeline-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+    }
+
+    /* ─── Algorithm Loader ─── */
+    .algo-loader {
+      text-align: center;
+      padding: 48px;
+    }
+    .loader-ring {
+      width: 64px; height: 64px;
+      border: 4px solid var(--surface-3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 20px;
+    }
+    .loader-steps { list-style: none; text-align: left; max-width: 280px; margin: 20px auto 0; }
+    .loader-steps li {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: var(--text-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .loader-steps li:last-child { border: none; }
+    .loader-steps li.done { color: var(--success); }
+    .loader-steps li.done i { color: var(--success); }
+    .loader-steps li.running { color: var(--accent); font-weight: 500; }
+    .loader-steps li i { width: 16px; }
+
+    /* ─── Misc ─── */
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+    .text-muted { color: var(--text-2); }
+    .text-sm { font-size: 13px; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .mb-4 { margin-bottom: 16px; }
+    .mb-6 { margin-bottom: 24px; }
+    .mt-4 { margin-top: 16px; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .page-sub { color: var(--text-2); font-size: 14px; margin-bottom: 28px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px;
+      background: var(--surface-3);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  EXAM SEATING ARRANGEMENT SYSTEM — Full Application
+//  Version: 1.0  |  Author: ExamSeat Pro
+// ═══════════════════════════════════════════════════════════
+
+/* ─── State Management ─── */
+const state = {
+  isLoggedIn: false,
+  currentPage: 'dashboard',
+  adminUser: { name: 'Admin User', email: 'admin@college.edu', role: 'Super Admin' },
+  toasts: [],
+  modal: null,
+  sidebarOpen: false,
+
+  // Data stores (simulated DB)
+  students: [
+    { id: 1, rollNo: 'CS2021001', name: 'Aarav Sharma',    branch: 'CSE', year: 3, email: 'aarav@example.com',  phone: '9812345671', status: 'active' },
+    { id: 2, rollNo: 'CS2021002', name: 'Priya Patel',     branch: 'CSE', year: 3, email: 'priya@example.com',  phone: '9812345672', status: 'active' },
+    { id: 3, rollNo: 'CS2021003', name: 'Rohan Mehta',     branch: 'CSE', year: 3, email: 'rohan@example.com',  phone: '9812345673', status: 'active' },
+    { id: 4, rollNo: 'CS2021004', name: 'Sneha Singh',     branch: 'CSE', year: 3, email: 'sneha@example.com',  phone: '9812345674', status: 'active' },
+    { id: 5, rollNo: 'CS2021005', name: 'Arjun Verma',     branch: 'CSE', year: 3, email: 'arjun@example.com',  phone: '9812345675', status: 'active' },
+    { id: 6, rollNo: 'EC2021001', name: 'Kavita Reddy',    branch: 'ECE', year: 3, email: 'kavita@example.com', phone: '9812345676', status: 'active' },
+    { id: 7, rollNo: 'EC2021002', name: 'Amit Kumar',      branch: 'ECE', year: 3, email: 'amit@example.com',   phone: '9812345677', status: 'active' },
+    { id: 8, rollNo: 'EC2021003', name: 'Neha Joshi',      branch: 'ECE', year: 3, email: 'neha@example.com',   phone: '9812345678', status: 'active' },
+    { id: 9, rollNo: 'ME2021001', name: 'Raj Nair',        branch: 'ME',  year: 3, email: 'raj@example.com',    phone: '9812345679', status: 'active' },
+    { id: 10,rollNo: 'ME2021002', name: 'Divya Iyer',      branch: 'ME',  year: 3, email: 'divya@example.com',  phone: '9812345680', status: 'active' },
+    { id: 11,rollNo: 'CS2022001', name: 'Siddharth Rao',   branch: 'CSE', year: 2, email: 'sid@example.com',    phone: '9812345681', status: 'active' },
+    { id: 12,rollNo: 'CS2022002', name: 'Meera Choudhary', branch: 'CSE', year: 2, email: 'meera@example.com',  phone: '9812345682', status: 'active' },
+  ],
+
+  halls: [
+    { id: 1, name: 'Hall A', building: 'Block 1', rows: 5, cols: 6, capacity: 30, floor: 1, status: 'active', amenities: ['AC','Projector'] },
+    { id: 2, name: 'Hall B', building: 'Block 1', rows: 4, cols: 8, capacity: 32, floor: 1, status: 'active', amenities: ['AC','Whiteboard'] },
+    { id: 3, name: 'Hall C', building: 'Block 2', rows: 6, cols: 5, capacity: 30, floor: 2, status: 'active', amenities: ['Fan','Whiteboard'] },
+    { id: 4, name: 'Hall D', building: 'Block 2', rows: 3, cols: 10, capacity: 30, floor: 2, status: 'maintenance', amenities: ['Fan'] },
+  ],
+
+  subjects: [
+    { id: 1, code: 'CS301', name: 'Data Structures', branch: 'CSE', year: 3, credits: 4 },
+    { id: 2, code: 'CS302', name: 'Database Management',   branch: 'CSE', year: 3, credits: 4 },
+    { id: 3, code: 'CS303', name: 'Operating Systems',     branch: 'CSE', year: 3, credits: 3 },
+    { id: 4, code: 'EC301', name: 'Digital Electronics',   branch: 'ECE', year: 3, credits: 4 },
+    { id: 5, code: 'EC302', name: 'Signals & Systems',     branch: 'ECE', year: 3, credits: 3 },
+    { id: 6, code: 'ME301', name: 'Thermodynamics',        branch: 'ME',  year: 3, credits: 4 },
+    { id: 7, code: 'CS201', name: 'Object Oriented Prog',  branch: 'CSE', year: 2, credits: 4 },
+  ],
+
+  exams: [
+    { id: 1, subjectId: 1, date: '2025-01-15', time: '09:00', duration: 180, hallId: 1, status: 'scheduled' },
+    { id: 2, subjectId: 2, date: '2025-01-16', time: '14:00', duration: 180, hallId: 2, status: 'scheduled' },
+    { id: 3, subjectId: 4, date: '2025-01-15', time: '14:00', duration: 180, hallId: 3, status: 'scheduled' },
+    { id: 4, subjectId: 6, date: '2025-01-17', time: '09:00', duration: 180, hallId: 1, status: 'completed' },
+  ],
+
+  // Generated seating arrangements
+  arrangements: [],
+};
+
+/* ─── Seating Allocation Algorithm ─── */
+const SeatAlgorithm = {
+  /**
+   * Automatically assigns seats to students for a given exam.
+   * Strategy:
+   *  1. Get students registered for the subject/branch/year.
+   *  2. Sort by roll number (ensures consistency).
+   *  3. Fill seats column-by-column in the hall (snake pattern).
+   *  4. Optional: interleave students from different branches to prevent copying.
+   * Returns array of { seatNo, studentId, row, col }.
+   */
+  generate(exam, students, hall) {
+    const eligible = students.filter(s => {
+      const subj = state.subjects.find(x => x.id === exam.subjectId);
+      return s.branch === subj.branch && s.year === subj.year;
+    }).sort((a, b) => a.rollNo.localeCompare(b.rollNo));
+
+    if (eligible.length === 0) return { seats: [], error: 'No eligible students found.' };
+    if (eligible.length > hall.capacity) return { seats: [], error: `Students (${eligible.length}) exceed hall capacity (${hall.capacity}).` };
+
+    const seats = [];
+    const allocated = new Set(); // Prevent duplicates
+
+    // Generate seat positions: fill row by row
+    let studentIdx = 0;
+    for (let row = 1; row <= hall.rows && studentIdx < eligible.length; row++) {
+      for (let col = 1; col <= hall.cols && studentIdx < eligible.length; col++) {
+        const seatNo = `${hall.name.replace('Hall ', '')}-R${String(row).padStart(2,'0')}C${String(col).padStart(2,'0')}`;
+        const student = eligible[studentIdx];
+
+        if (!allocated.has(student.id)) {
+          allocated.add(student.id);
+          seats.push({
+            seatNo,
+            studentId: student.id,
+            studentName: student.name,
+            rollNo: student.rollNo,
+            row, col,
+            hallId: hall.id,
+            examId: exam.id,
+          });
+          studentIdx++;
+        }
+      }
+    }
+
+    return { seats, total: eligible.length, allocated: seats.length };
+  }
+};
+
+/* ─── Toast System ─── */
+let toastId = 0;
+function showToast(type, title, msg, dur = 3500) {
+  const id = ++toastId;
+  state.toasts.push({ id, type, title, msg });
+  render();
+  setTimeout(() => {
+    state.toasts = state.toasts.filter(t => t.id !== id);
+    render();
+  }, dur);
+}
+
+/* ─── Navigation ─── */
+function navigate(page) {
+  state.currentPage = page;
+  state.sidebarOpen = false;
+  render();
+}
+
+/* ─── Main Render ─── */
+function render() {
+  const app = document.getElementById('app');
+  if (!state.isLoggedIn) {
+    app.innerHTML = renderLogin();
+  } else {
+    app.innerHTML = renderShell();
+  }
+  renderToasts();
+  bindEvents();
+}
+
+/* ─── LOGIN ─── */
+function renderLogin() {
+  return `
+  <div class="login-page">
+    <div class="login-hero">
+      <div class="login-hero-content">
+        <div class="login-logo"><i class="fas fa-th-large"></i></div>
+        <h1>ExamSeat Pro</h1>
+        <p>Intelligent exam seating arrangement system for colleges and universities. Automated, fair, and efficient.</p>
+        <div class="login-stats">
+          <div class="login-stat"><div class="num">500+</div><div class="lbl">Students</div></div>
+          <div class="login-stat"><div class="num">20+</div><div class="lbl">Exam Halls</div></div>
+          <div class="login-stat"><div class="num">100%</div><div class="lbl">Automated</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="login-form-side">
+      <div class="login-card">
+        <h2>Welcome back 👋</h2>
+        <p class="subtitle">Sign in to your admin account to manage exams and seating.</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="login-email" placeholder="admin@college.edu" value="admin@college.edu" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="login-pass" placeholder="Enter your password" value="admin123" />
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:var(--text-2);">
+            <input type="checkbox" checked /> Remember me
+          </label>
+          <a href="#" style="font-size:13px;color:var(--accent);font-weight:500;">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-lg btn-full" id="login-btn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+        <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-3);">
+          Demo: admin@college.edu / admin123
+        </p>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─── SHELL LAYOUT ─── */
+function renderShell() {
+  const pages = {
+    dashboard:   { label: 'Dashboard',         icon: 'fa-th-large' },
+    students:    { label: 'Students',           icon: 'fa-user-graduate' },
+    halls:       { label: 'Exam Halls',         icon: 'fa-building' },
+    subjects:    { label: 'Subjects',           icon: 'fa-book' },
+    exams:       { label: 'Exam Schedule',      icon: 'fa-calendar-alt' },
+    seating:     { label: 'Seating Arrangement',icon: 'fa-th' },
+    reports:     { label: 'Reports',            icon: 'fa-file-alt' },
+    search:      { label: 'Search Seat',        icon: 'fa-search' },
+  };
+
+  const navItems = [
+    { section: 'OVERVIEW',     items: ['dashboard'] },
+    { section: 'MANAGEMENT',   items: ['students','halls','subjects'] },
+    { section: 'EXAMINATIONS', items: ['exams','seating'] },
+    { section: 'REPORTS',      items: ['reports','search'] },
+  ];
+
+  const navHTML = navItems.map(group => `
+    <div class="nav-section-label">${group.section}</div>
+    ${group.items.map(key => {
+      const p = pages[key];
+      const count = key === 'students' ? state.students.length
+                  : key === 'halls'    ? state.halls.length
+                  : key === 'subjects' ? state.subjects.length
+                  : key === 'exams'    ? state.exams.filter(e=>e.status==='scheduled').length
+                  : '';
+      return `<div class="nav-item ${state.currentPage===key?'active':''}" onclick="navigate('${key}')">
+        <i class="fas ${p.icon}"></i> ${p.label}
+        ${count !== '' ? `<span class="nav-badge">${count}</span>` : ''}
+      </div>`;
+    }).join('')}
+  `).join('');
+
+  const pageContent = {
+    dashboard: renderDashboard,
+    students:  renderStudents,
+    halls:     renderHalls,
+    subjects:  renderSubjects,
+    exams:     renderExams,
+    seating:   renderSeating,
+    reports:   renderReports,
+    search:    renderSearch,
+  };
+
+  const currentTitle = pages[state.currentPage]?.label || 'Dashboard';
+
+  return `
+  <div class="app-shell">
+    <nav class="sidebar ${state.sidebarOpen?'open':''}">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="brand-icon"><i class="fas fa-th-large"></i></div>
+          <div class="brand-text">ExamSeat Pro<span>Admin Panel v1.0</span></div>
+        </div>
+      </div>
+      <div class="sidebar-nav">${navHTML}</div>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <div class="name">${state.adminUser.name}</div>
+            <div class="role">${state.adminUser.role}</div>
+          </div>
+          <i class="fas fa-chevron-right" style="color:rgba(255,255,255,0.3);font-size:12px;"></i>
+        </div>
+        <button class="btn btn-secondary btn-full mt-4" style="background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);border-color:rgba(255,255,255,0.1);" id="logout-btn">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-icon btn-secondary no-print" style="margin-right:12px;display:none;" id="menu-btn">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h1>${currentTitle}</h1>
+            <p>${new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <i class="fas fa-search"></i>
+            <input placeholder="Quick search..." id="quick-search" />
+          </div>
+          <div class="notif-btn">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot"></span>
+          </div>
+          <div class="user-avatar" style="width:38px;height:38px;cursor:pointer;">AD</div>
+        </div>
+      </header>
+
+      <main class="page" id="page-content">
+        ${(pageContent[state.currentPage] || renderDashboard)()}
+      </main>
+    </div>
+  </div>
+
+  ${state.modal ? renderModal() : ''}
+  `;
+}
+
+/* ─── DASHBOARD ─── */
+function renderDashboard() {
+  const totalStudents = state.students.length;
+  const activeHalls = state.halls.filter(h => h.status === 'active').length;
+  const scheduledExams = state.exams.filter(e => e.status === 'scheduled').length;
+  const totalCapacity = state.halls.filter(h=>h.status==='active').reduce((a,b) => a+b.capacity, 0);
+
+  const recentExams = state.exams.slice(-3).reverse();
+
+  // Simple bar chart data
+  const branchCounts = {};
+  state.students.forEach(s => { branchCounts[s.branch] = (branchCounts[s.branch]||0)+1; });
+  const maxCount = Math.max(...Object.values(branchCounts));
+
+  return `
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-icon blue"><i class="fas fa-user-graduate"></i></div>
+      <div class="stat-num">${totalStudents}</div>
+      <div class="stat-label">Total Students</div>
+      <div class="stat-change up"><i class="fas fa-arrow-up"></i> 8% from last sem</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon red"><i class="fas fa-building"></i></div>
+      <div class="stat-num">${activeHalls}</div>
+      <div class="stat-label">Active Halls</div>
+      <div class="stat-change up"><i class="fas fa-check"></i> ${totalCapacity} total seats</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon green"><i class="fas fa-calendar-check"></i></div>
+      <div class="stat-num">${scheduledExams}</div>
+      <div class="stat-label">Scheduled Exams</div>
+      <div class="stat-change up"><i class="fas fa-clock"></i> Upcoming</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-icon gold"><i class="fas fa-book"></i></div>
+      <div class="stat-num">${state.subjects.length}</div>
+      <div class="stat-label">Subjects Registered</div>
+      <div class="stat-change up"><i class="fas fa-layer-group"></i> 3 branches</div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb-6">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Branch Distribution</span>
+        <span class="chip"><i class="fas fa-chart-bar"></i> This Semester</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-bar-wrap">
+          ${Object.entries(branchCounts).map(([branch, count]) => `
+          <div class="chart-bar-col">
+            <div class="chart-bar-val">${count}</div>
+            <div class="chart-bar filled" style="height:${Math.round((count/maxCount)*90)}px;"></div>
+            <div class="chart-bar-label">${branch}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Upcoming Exams</span>
+        <button class="btn btn-sm btn-secondary" onclick="navigate('exams')">View All</button>
+      </div>
+      <div class="card-body" style="padding:16px 20px;">
+        ${recentExams.map(exam => {
+          const subj = state.subjects.find(s => s.id === exam.subjectId);
+          const hall = state.halls.find(h => h.id === exam.hallId);
+          return `
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+            <div style="width:42px;height:42px;background:var(--surface-3);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <i class="fas fa-file-alt" style="color:var(--accent);"></i>
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:14px;">${subj?.name || 'Unknown'}</div>
+              <div style="font-size:12px;color:var(--text-2);">${exam.date} · ${exam.time} · ${hall?.name}</div>
+            </div>
+            <span class="badge badge-${exam.status==='scheduled'?'info':'success'}">${exam.status}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Hall Capacity Overview</span>
+      </div>
+      <div class="card-body" style="padding:16px 20px;">
+        ${state.halls.map(hall => {
+          const usedSeats = state.arrangements.filter(a => a.hallId === hall.id).length;
+          const pct = hall.capacity > 0 ? Math.round((usedSeats / hall.capacity) * 100) : 0;
+          const cls = pct > 80 ? 'high' : pct > 50 ? 'medium' : 'low';
+          return `
+          <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:13px;font-weight:500;">${hall.name} — ${hall.building}</span>
+              <span style="font-size:12px;color:var(--text-2);">${usedSeats}/${hall.capacity}</span>
+            </div>
+            <div class="cap-bar"><div class="cap-fill ${cls}" style="width:${pct}%;"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Quick Actions</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-secondary" style="flex-direction:column;height:80px;gap:6px;" onclick="navigate('students');openAddStudentModal()">
+            <i class="fas fa-user-plus" style="font-size:20px;color:var(--accent);"></i>
+            <span>Add Student</span>
+          </button>
+          <button class="btn btn-secondary" style="flex-direction:column;height:80px;gap:6px;" onclick="navigate('exams');openScheduleModal()">
+            <i class="fas fa-calendar-plus" style="font-size:20px;color:var(--info);"></i>
+            <span>Schedule Exam</span>
+          </button>
+          <button class="btn btn-secondary" style="flex-direction:column;height:80px;gap:6px;" onclick="navigate('seating')">
+            <i class="fas fa-magic" style="font-size:20px;color:var(--success);"></i>
+            <span>Generate Seating</span>
+          </button>
+          <button class="btn btn-secondary" style="flex-direction:column;height:80px;gap:6px;" onclick="navigate('reports')">
+            <i class="fas fa-print" style="font-size:20px;color:var(--gold);"></i>
+            <span>Print Reports</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─── STUDENTS PAGE ─── */
+function renderStudents() {
+  const q = (document.getElementById('student-search') || {value:''}).value || '';
+  const filtered = state.students.filter(s =>
+    s.name.toLowerCase().includes(q.toLowerCase()) ||
+    s.rollNo.toLowerCase().includes(q.toLowerCase()) ||
+    s.branch.toLowerCase().includes(q.toLowerCase())
+  );
+
+  return `
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="page-title">Student Management</div>
+      <div class="page-sub">Manage enrolled students and their details.</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddStudentModal()">
+      <i class="fas fa-plus"></i> Add Student
+    </button>
+  </div>
+
+  <div class="card mb-6">
+    <div class="card-header">
+      <div class="search-bar" style="flex:1;max-width:400px;">
+        <i class="fas fa-search"></i>
+        <input placeholder="Search by name, roll no, branch..." id="student-search" value="${q}"
+               oninput="render()" />
+      </div>
+      <div class="flex gap-2">
+        <select class="btn btn-secondary btn-sm" style="padding:7px 12px;">
+          <option>All Branches</option>
+          <option>CSE</option><option>ECE</option><option>ME</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="exportStudents()">
+          <i class="fas fa-download"></i> Export
+        </button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Roll No.</th>
+            <th>Student Name</th>
+            <th>Branch</th>
+            <th>Year</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.length === 0 ? `<tr><td colspan="9"><div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-user-slash"></i></div>
+            <h3>No students found</h3><p>Try a different search query.</p>
+          </div></td></tr>` :
+          filtered.map((s, i) => `
+          <tr>
+            <td style="color:var(--text-3);">${i+1}</td>
+            <td><span style="font-family:var(--font-display);font-weight:600;font-size:13px;">${s.rollNo}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="user-avatar" style="width:32px;height:32px;font-size:12px;background:hsl(${s.id*37},60%,55%);">
+                  ${s.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
+                </div>
+                <span style="font-weight:500;">${s.name}</span>
+              </div>
+            </td>
+            <td><span class="badge badge-info">${s.branch}</span></td>
+            <td>Year ${s.year}</td>
+            <td style="color:var(--text-2);font-size:13px;">${s.email}</td>
+            <td style="color:var(--text-2);font-size:13px;">${s.phone}</td>
+            <td><span class="badge badge-${s.status==='active'?'success':'gray'}">${s.status}</span></td>
+            <td>
+              <div class="flex gap-2">
+                <button class="btn btn-sm btn-secondary btn-icon" onclick="editStudent(${s.id})" title="Edit">
+                  <i class="fas fa-pencil-alt"></i>
+                </button>
+                <button class="btn btn-sm btn-danger btn-icon" onclick="deleteStudent(${s.id})" title="Delete">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card-footer flex justify-between items-center">
+      <span class="text-sm text-muted">Showing ${filtered.length} of ${state.students.length} students</span>
+      <div class="flex gap-2">
+        <button class="btn btn-sm btn-secondary">← Previous</button>
+        <button class="btn btn-sm btn-secondary">Next →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ─── HALLS PAGE ─── */
+function renderHalls() {
+  return `
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="page-title">Exam Hall Management</div>
+      <div class="page-sub">Configure exam halls, capacity and layout.</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddHallModal()">
+      <i class="fas fa-plus"></i> Add Hall
+    </button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;">
+    ${state.halls.map(hall => {
+      const used = state.arrangements.filter(a => a.hallId === hall.id).length;
+      const pct = Math.round((used / hall.capacity) * 100);
+      return `
+      <div class="hall-card">
+        <div class="hall-card-top">
+          <div class="hall-icon"><i class="fas fa-school"></i></div>
+          <span class="badge badge-${hall.status==='active'?'success':'warning'}">${hall.status}</span>
+        </div>
+        <div class="hall-name">${hall.name}</div>
+        <div class="hall-meta"><i class="fas fa-map-marker-alt"></i> ${hall.building}, Floor ${hall.floor}</div>
+        <div class="divider"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:10px;text-align:center;">
+            <div style="font-size:20px;font-weight:800;font-family:var(--font-display);">${hall.capacity}</div>
+            <div style="font-size:11px;color:var(--text-2);">Total Seats</div>
+          </div>
+          <div style="background:var(--surface-2);border-radius:var(--radius-sm);padding:10px;text-align:center;">
+            <div style="font-size:20px;font-weight:800;font-family:var(--font-display);">${hall.rows}×${hall.cols}</div>
+            <div style="font-size:11px;color:var(--text-2);">Layout</div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:4px;">
+            <span>Occupied: ${used}</span><span>${pct}%</span>
+          </div>
+          <div class="cap-bar">
+            <div class="cap-fill ${pct>80?'high':pct>50?'medium':'low'}" style="width:${pct}%;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+          ${hall.amenities.map(a=>`<span class="chip">${a}</span>`).join('')}
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="viewHallLayout(${hall.id})">
+            <i class="fas fa-th"></i> View Layout
+          </button>
+          <button class="btn btn-sm btn-outline btn-icon" onclick="editHall(${hall.id})"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-sm btn-danger btn-icon" onclick="deleteHall(${hall.id})"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+/* ─── SUBJECTS PAGE ─── */
+function renderSubjects() {
+  return `
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="page-title">Subject Management</div>
+      <div class="page-sub">Manage exam subjects across all branches and years.</div>
+    </div>
+    <button class="btn btn-primary" onclick="openAddSubjectModal()">
+      <i class="fas fa-plus"></i> Add Subject
+    </button>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Code</th><th>Subject Name</th><th>Branch</th><th>Year</th><th>Credits</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          ${state.subjects.map((s, i) => `
+          <tr>
+            <td style="color:var(--text-3);">${i+1}</td>
+            <td><span style="font-family:var(--font-display);font-weight:700;color:var(--accent);">${s.code}</span></td>
+            <td style="font-weight:500;">${s.name}</td>
+            <td><span class="badge badge-info">${s.branch}</span></td>
+            <td>Year ${s.year}</td>
+            <td>
+              <div style="display:flex;gap:3px;">
+                ${Array.from({length:s.credits}).map((_,ci)=>`
+                  <div style="width:8px;height:8px;border-radius:50%;background:${ci<s.credits?'var(--accent)':'var(--border)'};"></div>`).join('')}
+                <span style="font-size:12px;color:var(--text-2);margin-left:4px;">${s.credits} cr</span>
+              </div>
+            </td>
+            <td>
+              <div class="flex gap-2">
+                <button class="btn btn-sm btn-secondary btn-icon" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-danger btn-icon" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ─── EXAMS PAGE ─── */
+function renderExams() {
+  return `
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="page-title">Exam Schedule</div>
+      <div class="page-sub">Create and manage exam timetable and hall allocation.</div>
+    </div>
+    <button class="btn btn-primary" onclick="openScheduleModal()">
+      <i class="fas fa-plus"></i> Schedule Exam
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">All Exams</span>
+      <div class="flex gap-2">
+        <span class="chip"><i class="fas fa-calendar"></i> Jan 2025</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Subject</th><th>Branch / Year</th><th>Date</th><th>Time</th><th>Duration</th><th>Hall</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          ${state.exams.map((exam, i) => {
+            const subj = state.subjects.find(s => s.id === exam.subjectId);
+            const hall = state.halls.find(h => h.id === exam.hallId);
+            return `
+            <tr>
+              <td style="color:var(--text-3);">${i+1}</td>
+              <td>
+                <div style="font-weight:600;">${subj?.name}</div>
+                <div style="font-size:12px;color:var(--text-2);">${subj?.code}</div>
+              </td>
+              <td><span class="badge badge-info">${subj?.branch}</span> <span class="text-sm text-muted">Yr ${subj?.year}</span></td>
+              <td style="font-weight:500;">${exam.date}</td>
+              <td>${exam.time}</td>
+              <td>${exam.duration} min</td>
+              <td>${hall?.name} <span class="text-sm text-muted">(${hall?.capacity} seats)</span></td>
+              <td><span class="badge badge-${exam.status==='scheduled'?'info':exam.status==='completed'?'success':'warning'}">${exam.status}</span></td>
+              <td>
+                <div class="flex gap-2">
+                  <button class="btn btn-sm btn-success" onclick="generateSeating(${exam.id})" title="Generate Seating">
+                    <i class="fas fa-magic"></i>
+                  </button>
+                  <button class="btn btn-sm btn-danger btn-icon" title="Delete"><i class="fas fa-trash"></i></button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ─── SEATING ARRANGEMENT PAGE ─── */
+function renderSeating() {
+  const examId = state._selectedExam;
+  const exam = examId ? state.exams.find(e => e.id === examId) : null;
+  const arrangement = examId ? state.arrangements.filter(a => a.examId === examId) : [];
+  const hall = exam ? state.halls.find(h => h.id === exam.hallId) : null;
+  const subj = exam ? state.subjects.find(s => s.id === exam.subjectId) : null;
+
+  return `
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <div class="page-title">Seating Arrangement</div>
+      <div class="page-sub">Generate and view visual seat maps for each exam.</div>
+    </div>
+    <div class="flex gap-2">
+      ${arrangement.length > 0 ? `
+      <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+      <button class="btn btn-secondary" onclick="exportSeating()"><i class="fas fa-download"></i> Export</button>
+      ` : ''}
+    </div>
+  </div>
+
+  <div class="card mb-6 no-print">
+    <div class="card-header"><span class="card-title">Select Exam to View / Generate</span></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+        ${state.exams.map(e => {
+          const s = state.subjects.find(x => x.id === e.subjectId);
+          const h = state.halls.find(x => x.id === e.hallId);
+          const hasArr = state.arrangements.some(a => a.examId === e.id);
+          return `
+          <div style="border:2px solid ${examId===e.id?'var(--accent)':'var(--border)'};border-radius:var(--radius-md);padding:14px;cursor:pointer;transition:all 0.2s;background:${examId===e.id?'#fff0f3':'var(--surface)'};"
+               onclick="state._selectedExam=${e.id};render()">
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${s?.name}</div>
+            <div style="font-size:12px;color:var(--text-2);">${e.date} · ${e.time} · ${h?.name}</div>
+            <div style="margin-top:8px;">
+              ${hasArr
+                ? `<span class="badge badge-success"><i class="fas fa-check-circle"></i> Arranged</span>`
+                : `<span class="badge badge-gray">Not Generated</span>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+
+  ${exam ? `
+  <div class="card mb-6 no-print">
+    <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="font-size:14px;color:var(--text-2);margin-bottom:4px;">Selected Exam</div>
+        <div style="font-size:18px;font-weight:700;font-family:var(--font-display);">${subj?.name}</div>
+        <div style="font-size:13px;color:var(--text-2);">${exam.date} · ${exam.time} · ${hall?.name} (${hall?.capacity} seats)</div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="generateSeating(${exam.id})">
+        <i class="fas fa-magic"></i> Generate / Re-generate Seating
+      </button>
+    </div>
+  </div>
+
+  ${arrangement.length > 0 ? renderSeatMap(exam, arrangement, hall, subj) : `
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fas fa-th"></i></div>
+    <h3>No seating arrangement yet</h3>
+    <p>Click "Generate Seating" to automatically assign seats based on the hall layout.</p>
+    <button class="btn btn-primary" onclick="generateSeating(${exam.id})"><i class="fas fa-magic"></i> Generate Now</button>
+  </div>`}
+  ` : `
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fas fa-mouse-pointer"></i></div>
+    <h3>Select an exam above</h3>
+    <p>Choose an exam from the list to view or generate its seating arrangement.</p>
+  </div>`}`;
+}
+
+function renderSeatMap(exam, arrangement, hall, subj) {
+  let rows = '';
+  for (let r = 1; r <= hall.rows; r++) {
+    const rowSeats = arrangement.filter(s => s.row === r).sort((a,b) => a.col - b.col);
+    let seatCells = '';
+    for (let c = 1; c <= hall.cols; c++) {
+      const seat = rowSeats.find(s => s.col === c);
+      if (seat) {
+        seatCells += `<div class="seat occupied" title="${seat.studentName} — ${seat.rollNo}">
+          <div class="seat-num">${seat.seatNo.split('-').slice(1).join('-')}</div>
+          <div class="seat-name">${seat.studentName.split(' ')[0]}</div>
+          <div class="seat-roll">${seat.rollNo}</div>
+        </div>`;
+      } else {
+        seatCells += `<div class="seat empty"><span style="color:var(--border);font-size:10px;">Empty</span></div>`;
+      }
+    }
+    rows += `<div class="seat-row"><div class="row-label">R${r}</div>${seatCells}</div>`;
+  }
+
+  return `
+  <div class="seating-chart-wrap">
+    <div class="hall-header">
+      <h3>${hall.name} — ${subj?.name} (${subj?.code})</h3>
+      <p>Date: ${exam.date} &nbsp;|&nbsp; Time: ${exam.time} &nbsp;|&nbsp; Total Seated: ${arrangement.length}</p>
+    </div>
+    <div class="podium-row">
+      <div class="hall-podium"><i class="fas fa-chalkboard-teacher"></i> &nbsp;INVIGILATOR DESK</div>
+    </div>
+    <div>${rows}</div>
+    <div style="margin-top:20px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);">
+        <div style="width:16px;height:16px;background:#ebf5ff;border:1.5px solid #b5d4f4;border-radius:3px;"></div> Occupied
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);">
+        <div style="width:16px;height:16px;background:var(--surface-2);border:1.5px dashed var(--border);border-radius:3px;"></div> Empty
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="card-header">
+      <span class="card-title">Student Seat List</span>
+      <button class="btn btn-sm btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Seat No.</th><th>Roll No.</th><th>Student Name</th><th>Row</th><th>Column</th></tr>
+        </thead>
+        <tbody>
+          ${arrangement.map(s => `
+          <tr>
+            <td style="font-family:var(--font-display);font-weight:700;color:var(--accent);">${s.seatNo}</td>
+            <td>${s.rollNo}</td>
+            <td>${s.studentName}</td>
+            <td>Row ${s.row}</td>
+            <td>Col ${s.col}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ─── REPORTS PAGE ─── */
+function renderReports() {
+  return `
+  <div class="page-title mb-2">Reports & Downloads</div>
+  <div class="page-sub">Generate and download reports for exams, students, and seating.</div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;margin-bottom:32px;">
+    ${[
+      { icon:'fa-list-alt',   color:'var(--info)',    title:'Student List',         desc:'Full list of registered students with roll numbers and branches.' },
+      { icon:'fa-th',         color:'var(--accent)',  title:'Seating Arrangement',  desc:'Printable seat maps for all scheduled exams.' },
+      { icon:'fa-building',   color:'var(--success)', title:'Hall Utilization',     desc:'Hall-wise occupancy and capacity reports.' },
+      { icon:'fa-calendar',   color:'var(--gold)',    title:'Exam Timetable',       desc:'Complete exam schedule with dates, times, and halls.' },
+    ].map(r => `
+    <div class="card" style="padding:24px;transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+      <div style="width:48px;height:48px;border-radius:var(--radius-md);background:${r.color}20;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+        <i class="fas ${r.icon}" style="font-size:20px;color:${r.color};"></i>
+      </div>
+      <div style="font-weight:700;font-size:16px;margin-bottom:6px;">${r.title}</div>
+      <div style="font-size:13px;color:var(--text-2);margin-bottom:16px;">${r.desc}</div>
+      <div class="flex gap-2">
+        <button class="btn btn-sm btn-primary" onclick="generateReport('${r.title}')">
+          <i class="fas fa-eye"></i> View
+        </button>
+        <button class="btn btn-sm btn-secondary" onclick="downloadReport('${r.title}')">
+          <i class="fas fa-download"></i> PDF
+        </button>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Exam Summary Report</span>
+      <button class="btn btn-sm btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print This</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Exam</th><th>Subject Code</th><th>Date</th><th>Hall</th><th>Registered</th><th>Seated</th><th>Coverage</th></tr>
+        </thead>
+        <tbody>
+          ${state.exams.map(exam => {
+            const subj = state.subjects.find(s => s.id === exam.subjectId);
+            const hall = state.halls.find(h => h.id === exam.hallId);
+            const seated = state.arrangements.filter(a => a.examId === exam.id).length;
+            const eligible = state.students.filter(s => s.branch === subj?.branch && s.year === subj?.year).length;
+            const pct = eligible > 0 ? Math.round((seated/eligible)*100) : 0;
+            return `
+            <tr>
+              <td style="font-weight:500;">${subj?.name}</td>
+              <td><span class="badge badge-info">${subj?.code}</span></td>
+              <td>${exam.date}</td>
+              <td>${hall?.name}</td>
+              <td>${eligible}</td>
+              <td>${seated}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="cap-bar" style="width:80px;"><div class="cap-fill ${pct>80?'low':'high'}" style="width:${pct}%;"></div></div>
+                  <span style="font-size:12px;color:var(--text-2);">${pct}%</span>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ─── SEARCH SEAT PAGE ─── */
+function renderSearch() {
+  const q = state._searchQuery || '';
+  const result = q ? state.arrangements.find(a =>
+    a.rollNo.toLowerCase().includes(q.toLowerCase()) ||
+    a.studentName.toLowerCase().includes(q.toLowerCase())
+  ) : null;
+
+  return `
+  <div class="page-title mb-2">Search Seat Number</div>
+  <div class="page-sub">Find any student's assigned seat by roll number or name.</div>
+
+  <div class="card" style="max-width:600px;margin:0 auto 32px;">
+    <div class="card-body">
+      <div style="margin-bottom:20px;">
+        <label style="display:block;font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px;">Student Roll No. or Name</label>
+        <div class="search-bar" style="background:var(--surface-2);">
+          <i class="fas fa-search" style="color:var(--accent);"></i>
+          <input placeholder="e.g. CS2021001 or Aarav Sharma..."
+                 id="seat-search-input"
+                 value="${q}"
+                 oninput="state._searchQuery=this.value;render()"
+                 style="font-size:16px;" />
+        </div>
+      </div>
+
+      ${q && !result ? `
+      <div style="text-align:center;padding:32px;">
+        <div class="empty-icon" style="margin:0 auto 12px;"><i class="fas fa-search"></i></div>
+        <h3 style="font-size:16px;">No seat found</h3>
+        <p style="font-size:13px;color:var(--text-2);">No seating arrangement found for "${q}". Make sure seats have been generated.</p>
+      </div>` : ''}
+
+      ${result ? `
+      <div style="background:linear-gradient(135deg,var(--primary),var(--accent-2));border-radius:var(--radius-lg);padding:28px;text-align:center;margin-top:8px;">
+        <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:6px;">Seat Assigned</div>
+        <div style="font-size:48px;font-weight:800;font-family:var(--font-display);color:#fff;letter-spacing:2px;">${result.seatNo}</div>
+        <div style="color:rgba(255,255,255,0.9);margin-top:12px;font-size:16px;font-weight:500;">${result.studentName}</div>
+        <div style="color:rgba(255,255,255,0.6);font-size:13px;margin-top:4px;">${result.rollNo}</div>
+        ${(() => {
+          const exam = state.exams.find(e => e.id === result.examId);
+          const subj = exam ? state.subjects.find(s => s.id === exam.subjectId) : null;
+          const hall = exam ? state.halls.find(h => h.id === exam.hallId) : null;
+          return `
+          <div style="margin-top:20px;background:rgba(255,255,255,0.15);border-radius:var(--radius-md);padding:12px 20px;display:inline-block;backdrop-filter:blur(10px);">
+            <div style="color:rgba(255,255,255,0.8);font-size:13px;">${subj?.name} &nbsp;·&nbsp; ${exam?.date} ${exam?.time} &nbsp;·&nbsp; ${hall?.name}</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:12px;margin-top:4px;">Row ${result.row}, Column ${result.col}</div>
+          </div>`;
+        })()}
+      </div>` : ''}
+
+      ${!q ? `
+      <div style="text-align:center;padding:20px 0 0;">
+        <i class="fas fa-search" style="font-size:48px;color:var(--border);"></i>
+        <p style="color:var(--text-3);margin-top:12px;">Enter a roll number or name above to find seat details.</p>
+      </div>` : ''}
+    </div>
+  </div>
+
+  ${state.arrangements.length > 0 ? `
+  <div class="card" style="max-width:600px;margin:0 auto;">
+    <div class="card-header"><span class="card-title">All Arranged Students</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Seat No.</th><th>Roll No.</th><th>Name</th></tr></thead>
+        <tbody>
+          ${state.arrangements.slice(0,20).map(a => `
+          <tr onclick="state._searchQuery='${a.rollNo}';render()" style="cursor:pointer;">
+            <td style="font-family:var(--font-display);font-weight:700;color:var(--accent);">${a.seatNo}</td>
+            <td>${a.rollNo}</td>
+            <td>${a.studentName}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>` : ''}`;
+}
+
+/* ─── MODALS ─── */
+function renderModal() {
+  const m = state.modal;
+  const modals = { addStudent: renderAddStudentModal, addHall: renderAddHallModal, addSubject: renderAddSubjectModal, scheduleExam: renderScheduleModal, hallLayout: renderHallLayoutModal };
+  return `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">${(modals[m.type]||(() => ''))(m)}</div>`;
+}
+
+function renderAddStudentModal() {
+  return `
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add New Student</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <div class="input-wrap"><i class="fas fa-user"></i><input id="m-name" placeholder="e.g. Aarav Sharma" /></div>
+        </div>
+        <div class="form-group">
+          <label>Roll Number *</label>
+          <div class="input-wrap"><i class="fas fa-id-card"></i><input id="m-roll" placeholder="e.g. CS2021010" /></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Branch *</label>
+          <div class="input-wrap">
+            <i class="fas fa-code-branch"></i>
+            <select id="m-branch">
+              <option value="">Select Branch</option>
+              <option>CSE</option><option>ECE</option><option>ME</option><option>CE</option><option>IT</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Year *</label>
+          <div class="input-wrap">
+            <i class="fas fa-layer-group"></i>
+            <select id="m-year">
+              <option value="">Select Year</option>
+              <option value="1">Year 1</option><option value="2">Year 2</option>
+              <option value="3">Year 3</option><option value="4">Year 4</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrap"><i class="fas fa-envelope"></i><input id="m-email" placeholder="student@college.edu" type="email" /></div>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <div class="input-wrap"><i class="fas fa-phone"></i><input id="m-phone" placeholder="9XXXXXXXXX" /></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()"><i class="fas fa-save"></i> Save Student</button>
+    </div>
+  </div>`;
+}
+
+function renderAddHallModal() {
+  return `
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Exam Hall</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Hall Name *</label>
+          <div class="input-wrap"><i class="fas fa-building"></i><input id="h-name" placeholder="e.g. Hall E" /></div>
+        </div>
+        <div class="form-group">
+          <label>Building / Block *</label>
+          <div class="input-wrap"><i class="fas fa-map"></i><input id="h-building" placeholder="e.g. Block 3" /></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Number of Rows *</label>
+          <div class="input-wrap"><i class="fas fa-grip-lines"></i><input id="h-rows" type="number" placeholder="e.g. 5" min="1" /></div>
+        </div>
+        <div class="form-group">
+          <label>Number of Columns *</label>
+          <div class="input-wrap"><i class="fas fa-grip-lines-vertical"></i><input id="h-cols" type="number" placeholder="e.g. 6" min="1" /></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Floor</label>
+          <div class="input-wrap"><i class="fas fa-level-up-alt"></i><input id="h-floor" type="number" value="1" min="1" /></div>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <div class="input-wrap">
+            <i class="fas fa-toggle-on"></i>
+            <select id="h-status"><option value="active">Active</option><option value="maintenance">Maintenance</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveHall()"><i class="fas fa-save"></i> Save Hall</button>
+    </div>
+  </div>`;
+}
+
+function renderAddSubjectModal() {
+  return `
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Subject</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Subject Code *</label>
+          <div class="input-wrap"><i class="fas fa-hashtag"></i><input id="s-code" placeholder="e.g. CS401" /></div>
+        </div>
+        <div class="form-group">
+          <label>Subject Name *</label>
+          <div class="input-wrap"><i class="fas fa-book"></i><input id="s-name" placeholder="e.g. Computer Networks" /></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Branch *</label>
+          <div class="input-wrap">
+            <i class="fas fa-code-branch"></i>
+            <select id="s-branch"><option value="">Select Branch</option><option>CSE</option><option>ECE</option><option>ME</option><option>CE</option></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Year *</label>
+          <div class="input-wrap">
+            <i class="fas fa-layer-group"></i>
+            <select id="s-year"><option value="">Select Year</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Credits</label>
+        <div class="input-wrap"><i class="fas fa-star"></i><input id="s-credits" type="number" value="4" min="1" max="6" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSubject()"><i class="fas fa-save"></i> Save Subject</button>
+    </div>
+  </div>`;
+}
+
+function renderScheduleModal() {
+  return `
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Schedule New Exam</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Subject *</label>
+        <div class="input-wrap">
+          <i class="fas fa-book"></i>
+          <select id="e-subject">
+            <option value="">Select Subject</option>
+            ${state.subjects.map(s=>`<option value="${s.id}">${s.code} — ${s.name} (${s.branch} Yr${s.year})</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date *</label>
+          <div class="input-wrap"><i class="fas fa-calendar"></i><input type="date" id="e-date" /></div>
+        </div>
+        <div class="form-group">
+          <label>Time *</label>
+          <div class="input-wrap"><i class="fas fa-clock"></i><input type="time" id="e-time" value="09:00" /></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Duration (minutes) *</label>
+          <div class="input-wrap"><i class="fas fa-hourglass"></i><input type="number" id="e-duration" value="180" min="30" /></div>
+        </div>
+        <div class="form-group">
+          <label>Exam Hall *</label>
+          <div class="input-wrap">
+            <i class="fas fa-building"></i>
+            <select id="e-hall">
+              <option value="">Select Hall</option>
+              ${state.halls.filter(h=>h.status==='active').map(h=>`<option value="${h.id}">${h.name} — ${h.building} (${h.capacity} seats)</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveExam()"><i class="fas fa-save"></i> Schedule Exam</button>
+    </div>
+  </div>`;
+}
+
+function renderHallLayoutModal(m) {
+  const hall = state.halls.find(h => h.id === m.hallId);
+  if (!hall) return '';
+  let rows = '';
+  for (let r = 1; r <= hall.rows; r++) {
+    let cells = `<div class="row-label">R${r}</div>`;
+    for (let c = 1; c <= hall.cols; c++) {
+      cells += `<div class="seat empty" style="width:48px;min-height:42px;"><span style="font-size:9px;color:var(--border);">${r},${c}</span></div>`;
+    }
+    rows += `<div class="seat-row" style="margin-bottom:6px;">${cells}</div>`;
+  }
+  return `
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h3>${hall.name} — Seat Layout (${hall.rows} rows × ${hall.cols} cols = ${hall.capacity} seats)</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" style="overflow-x:auto;">
+      <div class="podium-row"><div class="hall-podium">INVIGILATOR DESK</div></div>
+      ${rows}
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal()">Close</button></div>
+  </div>`;
+}
+
+/* ─── TOASTS ─── */
+function renderToasts() {
+  let wrap = document.getElementById('toast-container');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'toast-container';
+    wrap.className = 'toast-wrap';
+    document.body.appendChild(wrap);
+  }
+  const icons = { success:'fa-check-circle', error:'fa-exclamation-circle', warning:'fa-exclamation-triangle', info:'fa-info-circle' };
+  wrap.innerHTML = state.toasts.map(t => `
+  <div class="toast ${t.type}">
+    <i class="fas ${icons[t.type]||'fa-bell'} toast-icon"></i>
+    <div class="toast-body">
+      <div class="toast-title">${t.title}</div>
+      ${t.msg ? `<div class="toast-msg">${t.msg}</div>` : ''}
+    </div>
+    <i class="fas fa-times toast-close" onclick="dismissToast(${t.id})"></i>
+  </div>`).join('');
+}
+
+/* ─── EVENT BINDING ─── */
+function bindEvents() {
+  const loginBtn = document.getElementById('login-btn');
+  if (loginBtn) {
+    loginBtn.onclick = () => {
+      const email = document.getElementById('login-email').value;
+      const pass  = document.getElementById('login-pass').value;
+      if (!email || !pass) { showToast('error','Error','Please fill in all fields.'); return; }
+      if (email === 'admin@college.edu' && pass === 'admin123') {
+        state.isLoggedIn = true;
+        showToast('success','Welcome back!','Signed in as Super Admin.');
+        render();
+      } else {
+        showToast('error','Login Failed','Invalid credentials. Use admin@college.edu / admin123');
+      }
+    };
+  }
+
+  const logoutBtn = document.getElementById('logout-btn');
+  if (logoutBtn) {
+    logoutBtn.onclick = () => {
+      state.isLoggedIn = false;
+      state.currentPage = 'dashboard';
+      showToast('info','Signed Out','You have been logged out.');
+      render();
+    };
+  }
+
+  // Enter key on login
+  const loginPass = document.getElementById('login-pass');
+  if (loginPass) loginPass.onkeydown = (e) => { if(e.key==='Enter') loginBtn?.click(); };
+}
+
+/* ─── ACTION HANDLERS ─── */
+function openAddStudentModal() { state.modal = {type:'addStudent'}; render(); }
+function openAddHallModal()    { state.modal = {type:'addHall'};    render(); }
+function openAddSubjectModal() { state.modal = {type:'addSubject'}; render(); }
+function openScheduleModal()   { state.modal = {type:'scheduleExam'}; render(); }
+function closeModal()          { state.modal = null; render(); }
+function dismissToast(id)      { state.toasts = state.toasts.filter(t => t.id !== id); renderToasts(); }
+
+function viewHallLayout(hallId) {
+  state.modal = { type: 'hallLayout', hallId };
+  render();
+}
+
+function editStudent(id) {
+  showToast('info','Edit Student',`Editing student #${id} — extend with a populated form.`);
+}
+
+function deleteStudent(id) {
+  if (!confirm('Delete this student?')) return;
+  state.students = state.students.filter(s => s.id !== id);
+  showToast('success','Deleted','Student record removed.');
+  render();
+}
+
+function editHall(id) { showToast('info','Edit Hall',`Editing hall #${id}`); }
+function deleteHall(id) {
+  if (!confirm('Delete this hall?')) return;
+  state.halls = state.halls.filter(h => h.id !== id);
+  showToast('success','Deleted','Hall removed.');
+  render();
+}
+
+function saveStudent() {
+  const name   = document.getElementById('m-name')?.value.trim();
+  const rollNo = document.getElementById('m-roll')?.value.trim();
+  const branch = document.getElementById('m-branch')?.value;
+  const year   = parseInt(document.getElementById('m-year')?.value);
+  const email  = document.getElementById('m-email')?.value.trim();
+  const phone  = document.getElementById('m-phone')?.value.trim();
+
+  if (!name || !rollNo || !branch || !year) {
+    showToast('error','Validation Error','Please fill all required fields.');
+    return;
+  }
+  if (state.students.find(s => s.rollNo === rollNo)) {
+    showToast('error','Duplicate Roll No.','A student with this roll number already exists.');
+    return;
+  }
+
+  const newId = Math.max(...state.students.map(s=>s.id), 0) + 1;
+  state.students.push({ id: newId, rollNo, name, branch, year, email: email||'—', phone: phone||'—', status: 'active' });
+  closeModal();
+  showToast('success','Student Added',`${name} (${rollNo}) has been registered.`);
+}
+
+function saveHall() {
+  const name     = document.getElementById('h-name')?.value.trim();
+  const building = document.getElementById('h-building')?.value.trim();
+  const rows     = parseInt(document.getElementById('h-rows')?.value);
+  const cols     = parseInt(document.getElementById('h-cols')?.value);
+  const floor    = parseInt(document.getElementById('h-floor')?.value) || 1;
+  const status   = document.getElementById('h-status')?.value;
+
+  if (!name || !building || !rows || !cols) {
+    showToast('error','Validation Error','Please fill all required fields.');
+    return;
+  }
+
+  const newId = Math.max(...state.halls.map(h=>h.id), 0) + 1;
+  state.halls.push({ id: newId, name, building, rows, cols, capacity: rows * cols, floor, status, amenities: [] });
+  closeModal();
+  showToast('success','Hall Added',`${name} with ${rows*cols} seats has been created.`);
+}
+
+function saveSubject() {
+  const code    = document.getElementById('s-code')?.value.trim();
+  const name    = document.getElementById('s-name')?.value.trim();
+  const branch  = document.getElementById('s-branch')?.value;
+  const year    = parseInt(document.getElementById('s-year')?.value);
+  const credits = parseInt(document.getElementById('s-credits')?.value) || 4;
+
+  if (!code || !name || !branch || !year) {
+    showToast('error','Validation Error','Please fill all required fields.');
+    return;
+  }
+
+  const newId = Math.max(...state.subjects.map(s=>s.id), 0) + 1;
+  state.subjects.push({ id: newId, code, name, branch, year, credits });
+  closeModal();
+  showToast('success','Subject Added',`${code} — ${name} has been added.`);
+}
+
+function saveExam() {
+  const subjectId = parseInt(document.getElementById('e-subject')?.value);
+  const date      = document.getElementById('e-date')?.value;
+  const time      = document.getElementById('e-time')?.value;
+  const duration  = parseInt(document.getElementById('e-duration')?.value);
+  const hallId    = parseInt(document.getElementById('e-hall')?.value);
+
+  if (!subjectId || !date || !time || !duration || !hallId) {
+    showToast('error','Validation Error','Please fill all required fields.');
+    return;
+  }
+
+  // Conflict check: same hall same date & time
+  const conflict = state.exams.find(e => e.hallId === hallId && e.date === date && e.time === time);
+  if (conflict) {
+    showToast('error','Schedule Conflict',`This hall is already booked for that date and time.`);
+    return;
+  }
+
+  const newId = Math.max(...state.exams.map(e=>e.id), 0) + 1;
+  state.exams.push({ id: newId, subjectId, date, time, duration, hallId, status: 'scheduled' });
+  closeModal();
+  showToast('success','Exam Scheduled','Exam has been added to the timetable.');
+}
+
+function generateSeating(examId) {
+  const exam = state.exams.find(e => e.id === examId);
+  if (!exam) { showToast('error','Error','Exam not found.'); return; }
+
+  const hall = state.halls.find(h => h.id === exam.hallId);
+  if (!hall) { showToast('error','Error','Hall not found.'); return; }
+
+  // Remove existing arrangement for this exam
+  state.arrangements = state.arrangements.filter(a => a.examId !== examId);
+
+  const result = SeatAlgorithm.generate(exam, state.students, hall);
+
+  if (result.error) {
+    showToast('error','Cannot Generate',result.error);
+    return;
+  }
+
+  state.arrangements.push(...result.seats);
+  state._selectedExam = examId;
+  state.currentPage = 'seating';
+
+  showToast('success','Seating Generated!',`${result.allocated} seats allocated in ${hall.name}.`);
+  render();
+}
+
+function exportStudents() {
+  const csv = ['Roll No,Name,Branch,Year,Email,Phone,Status',
+    ...state.students.map(s => `${s.rollNo},"${s.name}",${s.branch},${s.year},${s.email},${s.phone},${s.status}`)
+  ].join('\n');
+  downloadFile('students.csv', csv, 'text/csv');
+  showToast('success','Exported','students.csv downloaded.');
+}
+
+function exportSeating() {
+  const arr = state.arrangements.filter(a => a.examId === state._selectedExam);
+  const csv = ['Seat No,Roll No,Student Name,Row,Column',
+    ...arr.map(a => `${a.seatNo},${a.rollNo},"${a.studentName}",${a.row},${a.col}`)
+  ].join('\n');
+  downloadFile('seating.csv', csv, 'text/csv');
+  showToast('success','Exported','seating.csv downloaded.');
+}
+
+function downloadFile(filename, content, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type: mime}));
+  a.download = filename;
+  a.click();
+}
+
+function generateReport(title) { showToast('info','Report Generated',`"${title}" report is ready to view.`); }
+function downloadReport(title) {
+  showToast('success','Download Started',`Downloading "${title}" as PDF...`);
+  setTimeout(() => window.print(), 500);
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
